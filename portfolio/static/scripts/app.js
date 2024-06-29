@@ -2,10 +2,16 @@ $(document).ready(function () {
     var $form = $('#user_asset_form');
     var $addToPortBtn = $('#add-to-port');
 
-    $addToPortBtn.click(function () {
-        $form.toggleClass('hidden');
+    $addToPortBtn.click(function (e) {
+        e.preventDefault();
+        $form.toggleClass('show-form');
         $addToPortBtn.toggleClass('clickedBtn');
     });
+
+    // If the form has errors (show-form class is present), make sure the button reflects that
+    if ($form.hasClass('show-form')) {
+        $addToPortBtn.addClass('clickedBtn');
+    }
 });
 
 $('tbody').on('click', '.edit', function () {

@@ -184,6 +184,10 @@ nav form.navbar-form {
     position: relative;
 }
 
-.hidden {
+.asset-form {
     display: none;
+}
+
+.asset-form.show-form {
+    display: block;
 }
