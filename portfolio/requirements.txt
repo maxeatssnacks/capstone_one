@@ -25,6 +25,7 @@ psycopg2-binary==2.8.4
 ptyprocess==0.6.0
 pycparser==2.19
 Pygments==2.2.0
+python-dotenv==1.0.1
 python-dateutil==2.7.3
 requests==2.22.0
 simplegeneric==0.8.1
