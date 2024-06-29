@@ -128,7 +128,9 @@ def homepage():
         Asset.address,
         Asset.price,
         (UserAsset.amount * Asset.price).label('total_value')
-    ).join(Asset, UserAsset.asset_id == Asset.id).all()
+    ).join(Asset, UserAsset.asset_id == Asset.id)\
+    .filter(UserAsset.user_id == g.user.id)\
+    .all()
 
     total_sum = db.session.query(func.sum(UserAsset.amount * Asset.price)).join(Asset, UserAsset.asset_id == Asset.id).scalar()
 
