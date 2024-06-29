@@ -8,8 +8,6 @@ from models import Asset
 
 class NewAssetForm(FlaskForm):
     """Form for creating new asset."""
-    name = StringField("Name", validators=[InputRequired(), Length(min=1, max=50)])
-    ticker = StringField("Ticker", validators=[InputRequired(), Length(min=1, max=10)])
     address = StringField("Address")
 
 class EditAssetForm(FlaskForm):

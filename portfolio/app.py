@@ -4,9 +4,10 @@ import locale
 
 from flask import Flask, redirect, render_template, url_for, request, flash, session, g
 from flask_debugtoolbar import DebugToolbarExtension
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import or_, func
 from sqlalchemy.orm import joinedload
+
 
 
 from models import db, connect_db, User, Asset, UserAsset
@@ -259,12 +260,51 @@ def new_asset():
         if existing_asset:
             flash('An asset with this address already exists.', 'error')
             return redirect('/new-asset')
+        
+        url = 'https://api.dexscreener.com/latest/dex/tokens/'
+        address = form.address.data
+        urlAPI = url + address
 
-        asset = Asset(form.name.data, form.ticker.data, form.address.data)
-        db.session.add(asset)
-        db.session.commit()
-        flash(f"{asset.name} - ${asset.ticker} has been added!", "success")
-        return redirect('/home')
+        try:
+            resp = requests.get(urlAPI, timeout=10)
+            resp.raise_for_status()
+            data = resp.json()
+
+            if 'pairs' not in data:
+                flash('Invalid API response: "pairs" key not found.', 'error')
+                return redirect('/homepage')
+            
+            for pair in data.get('pairs', []):
+                baseTokenAddress = pair['baseToken']['address']
+                if baseTokenAddress == address:
+                    asset_to_add = Asset(pair['baseToken']['name'], pair['baseToken']['symbol'], address, float(pair['priceUsd']))
+                    if baseTokenAddress == address:
+                        valid_pair_found = True
+                        try:
+                            asset_to_add = Asset(
+                                name=pair['baseToken']['name'],
+                                ticker=pair['baseToken']['symbol'],
+                                address=address,
+                                price=float(pair['priceUsd'])
+                            )
+                            db.session.add(asset_to_add)
+                            db.session.commit()
+                            flash(f"{asset_to_add.name} - ${asset_to_add.ticker} has been added!", "success")
+                            return redirect(url_for('home'))
+                        except SQLAlchemyError as e:
+                            db.session.rollback()
+                            flash(f'Error adding asset to database: {str(e)}', 'error')
+                            return redirect(url_for('new_asset'))
+
+        except requests.RequestException as e:
+            flash(f'Error fetching data: {str(e)}', 'error')
+            return redirect('/homepage')
+
+        # asset = Asset(form.name.data, form.ticker.data, form.address.data)
+        # db.session.add(asset)
+        # db.session.commit()
+        # flash(f"{asset.name} - ${asset.ticker} has been added!", "success")
+        # return redirect('/home')
 
     return render_template('new-asset.html', form=form)
 
