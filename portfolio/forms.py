@@ -23,7 +23,7 @@ class NewUserForm(FlaskForm):
     username = StringField("Username", validators=[InputRequired(), Length(min=3, max=25)])
     email = StringField("Email", validators=[InputRequired(), Email(message="Invalid email address")])
     password = PasswordField("Password", validators=[InputRequired(), Length(min=6, message="Password should be at least 6 characters")])
-    image_url = StringField("Image_URL")
+    image_url = StringField("Profile Picture (Optional)")
 
 class LoginForm(FlaskForm):
     """Form for logging in"""

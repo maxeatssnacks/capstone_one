@@ -163,7 +163,7 @@ def signup_user():
                 username=form.username.data,
                 password=form.password.data,
                 email=form.email.data,
-                image_url=form.image_url.data
+                image_url=form.image_url.data or '/static/images/default_pfp.jpg'
             )
             db.session.commit()
         
