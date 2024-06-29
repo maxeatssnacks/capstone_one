@@ -33,7 +33,9 @@
                 <li><a href="/login">Log in</a></li>
                 {% else %}
                 <li>
-                    <img src="{{ g.user.image_url }}" alt="{{ g.user.username }}">
+                    <a href="/">
+                        <img src="{{ g.user.image_url }}" alt="{{ g.user.username }}">
+                    </a>
                     <p>{{g.user.username}}</p>
                 </li>
                 <li><a href="/new-asset">Add asset</a></li>
