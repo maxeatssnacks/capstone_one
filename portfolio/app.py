@@ -254,6 +254,12 @@ def new_asset():
     form = NewAssetForm()
 
     if form.validate_on_submit():
+
+        existing_asset = Asset.query.filter_by(address=form.address.data).first()
+        if existing_asset:
+            flash('An asset with this address already exists.', 'error')
+            return redirect('/new-asset')
+
         asset = Asset(form.name.data, form.ticker.data, form.address.data)
         db.session.add(asset)
         db.session.commit()
