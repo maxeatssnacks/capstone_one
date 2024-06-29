@@ -264,7 +264,7 @@ def new_asset():
         existing_asset = Asset.query.filter_by(address=address).first()
         if existing_asset:
             flash('An asset with this address already exists.', 'warning')
-            return redirect('/new_asset')
+            return redirect('/new-asset')
         
         url = 'https://api.dexscreener.com/latest/dex/tokens/'
         urlAPI = url + address
@@ -276,13 +276,13 @@ def new_asset():
 
             if 'pairs' not in data or not data['pairs']:
                 flash('No data found for this address. Please check and try again.', 'warning')
-                return redirect('/new_asset')
+                return redirect('/new-asset')
             
             valid_pair = next((pair for pair in data['pairs'] if pair['baseToken']['address'].lower() == address.lower()), None)
             
             if not valid_pair:
                 flash('No valid trading pair found for this asset.', 'warning')
-                return redirect('/new_asset')
+                return redirect('/new-asset')
 
             try:
                 asset_to_add = Asset(
@@ -299,7 +299,7 @@ def new_asset():
                 db.session.rollback()
                 app.logger.error(f"Database error: {str(e)}")
                 flash('An error occurred while adding the asset. Please try again.', 'error')
-                return redirect('/new_asset')
+                return redirect('/new-asset')
 
         except requests.RequestException as e:
             app.logger.error(f"API request error: {str(e)}")
@@ -311,7 +311,7 @@ def new_asset():
             app.logger.error(f"Unexpected error: {str(e)}")
             flash('An unexpected error occurred. Please try again later.', 'error')
 
-    return render_template('new_asset.html', form=form)
+    return render_template('new-asset.html', form=form)
 
 ##############################################################################
 # Update Prices
