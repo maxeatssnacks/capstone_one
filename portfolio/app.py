@@ -248,67 +248,68 @@ def delete_asset_on_dash(user_asset_id):
 
     return redirect('/home')
 
-@app.route('/new-asset', methods=["GET","POST"])
+@app.route('/new-asset', methods=["GET", "POST"])
 def new_asset():
-
     if not g.user:
-        return redirect('/home-anon')
+        flash("You must be logged in to add a new asset.", "warning")
+        return redirect(url_for('login'))
 
     form = NewAssetForm()
 
     if form.validate_on_submit():
+        address = form.address.data.strip()  # Remove any leading/trailing whitespace
 
-        existing_asset = Asset.query.filter_by(address=form.address.data).first()
+        existing_asset = Asset.query.filter_by(address=address).first()
         if existing_asset:
-            flash('An asset with this address already exists.', 'error')
-            return redirect('/new-asset')
+            flash('An asset with this address already exists.', 'warning')
+            return redirect(url_for('new_asset'))
         
         url = 'https://api.dexscreener.com/latest/dex/tokens/'
-        address = form.address.data
         urlAPI = url + address
 
         try:
             resp = requests.get(urlAPI, timeout=10)
-            resp.raise_for_status()
+            resp.raise_for_status()  # This will raise an HTTPError for bad responses
             data = resp.json()
 
-            if 'pairs' not in data:
-                flash('Invalid API response: "pairs" key not found.', 'error')
-                return redirect('/homepage')
+            if 'pairs' not in data or not data['pairs']:
+                flash('No data found for this address. Please check and try again.', 'warning')
+                return redirect(url_for('new_asset'))
             
-            for pair in data.get('pairs', []):
-                baseTokenAddress = pair['baseToken']['address']
-                if baseTokenAddress == address:
-                    asset_to_add = Asset(pair['baseToken']['name'], pair['baseToken']['symbol'], address, float(pair['priceUsd']))
-                    if baseTokenAddress == address:
-                        valid_pair_found = True
-                        try:
-                            asset_to_add = Asset(
-                                name=pair['baseToken']['name'],
-                                ticker=pair['baseToken']['symbol'],
-                                address=address,
-                                price=float(pair['priceUsd'])
-                            )
-                            db.session.add(asset_to_add)
-                            db.session.commit()
-                            flash(f"{asset_to_add.name} - ${asset_to_add.ticker} has been added!", "success")
-                            return redirect('/home')
-                        except SQLAlchemyError as e:
-                            db.session.rollback()
-                            flash(f'Error adding asset to database: {str(e)}', 'error')
-                            return redirect('new-asset')
+            valid_pair = next((pair for pair in data['pairs'] if pair['baseToken']['address'].lower() == address.lower()), None)
+            
+            if not valid_pair:
+                flash('No valid trading pair found for this asset.', 'warning')
+                return redirect(url_for('new_asset'))
+
+            try:
+                asset_to_add = Asset(
+                    name=valid_pair['baseToken']['name'],
+                    ticker=valid_pair['baseToken']['symbol'],
+                    address=address,
+                    price=float(valid_pair.get('priceUsd', 0))
+                )
+                db.session.add(asset_to_add)
+                db.session.commit()
+                flash(f"{asset_to_add.name} - ${asset_to_add.ticker} has been added!", "success")
+                return redirect(url_for('homepage'))
+            except SQLAlchemyError as e:
+                db.session.rollback()
+                app.logger.error(f"Database error: {str(e)}")
+                flash('An error occurred while adding the asset. Please try again.', 'error')
+                return redirect(url_for('new_asset'))
 
         except requests.RequestException as e:
-            flash(f'Error fetching data: {str(e)}', 'error')
-            return redirect('/homepage')
+            app.logger.error(f"API request error: {str(e)}")
+            flash('Error fetching data from the API. Please check the address and try again.', 'error')
+        except ValueError as e:
+            app.logger.error(f"Value error: {str(e)}")
+            flash('Invalid data received from the API. Please try again.', 'error')
+        except Exception as e:
+            app.logger.error(f"Unexpected error: {str(e)}")
+            flash('An unexpected error occurred. Please try again later.', 'error')
 
-        # asset = Asset(form.name.data, form.ticker.data, form.address.data)
-        # db.session.add(asset)
-        # db.session.commit()
-        # flash(f"{asset.name} - ${asset.ticker} has been added!", "success")
-        # return redirect('/home')
-
-    return render_template('new-asset.html', form=form)
+    return render_template('new_asset.html', form=form)
 
 ##############################################################################
 # Update Prices

@@ -15,7 +15,7 @@ class EditAssetForm(FlaskForm):
     name = StringField("Name", render_kw={'disabled': 'disabled'})
     ticker = StringField("Ticker", render_kw={'disabled': 'disabled'})
     address = StringField("Address", render_kw={'disabled': 'disabled'})
-    amount = FloatField("Amount", validators=[InputRequired()])   
+    amount = FloatField("Amount", validators=[InputRequired(), NumberRange(min=0.00000000000000000001)])   
 
 
 class NewUserForm(FlaskForm):
