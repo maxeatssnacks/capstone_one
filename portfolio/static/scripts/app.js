@@ -5,13 +5,16 @@ $(document).ready(function () {
     $addToPortBtn.click(function (e) {
         e.preventDefault();
         $form.toggleClass('show-form');
-        $addToPortBtn.toggleClass('clickedBtn');
+        $(this).toggleClass('clickedBtn');
+        console.log('Button clicked, form visibility toggled'); // Add this line for debugging
     });
 
     // If the form has errors (show-form class is present), make sure the button reflects that
     if ($form.hasClass('show-form')) {
         $addToPortBtn.addClass('clickedBtn');
     }
+
+    console.log('Form is now ' + ($form.hasClass('show-form') ? 'visible' : 'hidden'));
 });
 
 $('tbody').on('click', '.edit', function () {

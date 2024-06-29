@@ -78,11 +78,6 @@ option {
 
 /* User Asset Form */
 
-#user_asset_form {
-    display: none;
-    margin-top: 20px;
-}
-
 hr {
     border: none;
     color: white;
@@ -186,6 +181,7 @@ nav form.navbar-form {
 
 .asset-form {
     display: none;
+    margin-top: 20px;
 }
 
 .asset-form.show-form {
