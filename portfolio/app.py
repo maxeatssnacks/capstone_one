@@ -215,7 +215,8 @@ def log_out_user():
 @app.route('/edit-asset/<int:user_asset_id>', methods=["GET", "POST"])
 def edit_asset_on_dashboard(user_asset_id):
     if not g.user:
-        return redirect('/home-anon')
+        flash("You must be logged in to add a new asset.", "warning")
+        return redirect('/login')
 
     user_asset = UserAsset.query.filter_by(user_id=g.user.id, id=user_asset_id).first_or_404()
     asset_details = Asset.query.get_or_404(user_asset.asset_id)
@@ -240,7 +241,8 @@ def edit_asset_on_dashboard(user_asset_id):
 def delete_asset_on_dash(user_asset_id):
     
     if not g.user:
-        return redirect('/home-anon')
+        flash("You must be logged in to add a new asset.", "warning")
+        return redirect('/login')
     
     user_asset = UserAsset.query.filter_by(user_id=g.user.id, id=user_asset_id).first_or_404()
     db.session.delete(user_asset)
@@ -252,7 +254,7 @@ def delete_asset_on_dash(user_asset_id):
 def new_asset():
     if not g.user:
         flash("You must be logged in to add a new asset.", "warning")
-        return redirect(url_for('login'))
+        return redirect('/login')
 
     form = NewAssetForm()
 
@@ -262,7 +264,7 @@ def new_asset():
         existing_asset = Asset.query.filter_by(address=address).first()
         if existing_asset:
             flash('An asset with this address already exists.', 'warning')
-            return redirect(url_for('new_asset'))
+            return redirect('/new_asset')
         
         url = 'https://api.dexscreener.com/latest/dex/tokens/'
         urlAPI = url + address
@@ -274,13 +276,13 @@ def new_asset():
 
             if 'pairs' not in data or not data['pairs']:
                 flash('No data found for this address. Please check and try again.', 'warning')
-                return redirect(url_for('new_asset'))
+                return redirect('/new_asset')
             
             valid_pair = next((pair for pair in data['pairs'] if pair['baseToken']['address'].lower() == address.lower()), None)
             
             if not valid_pair:
                 flash('No valid trading pair found for this asset.', 'warning')
-                return redirect(url_for('new_asset'))
+                return redirect('/new_asset')
 
             try:
                 asset_to_add = Asset(
@@ -292,12 +294,12 @@ def new_asset():
                 db.session.add(asset_to_add)
                 db.session.commit()
                 flash(f"{asset_to_add.name} - ${asset_to_add.ticker} has been added!", "success")
-                return redirect(url_for('homepage'))
+                return redirect('/home')
             except SQLAlchemyError as e:
                 db.session.rollback()
                 app.logger.error(f"Database error: {str(e)}")
                 flash('An error occurred while adding the asset. Please try again.', 'error')
-                return redirect(url_for('new_asset'))
+                return redirect('/new_asset')
 
         except requests.RequestException as e:
             app.logger.error(f"API request error: {str(e)}")
@@ -318,7 +320,8 @@ def new_asset():
 def update_prices():
 
     if not g.user:
-        return redirect('/')
+        flash("You must be logged in to add a new asset.", "warning")
+        return redirect('/login')
     
     user_assets = UserAsset.query.filter_by(user_id=g.user.id).all()
     assetsToUpdate = [user_asset.asset.address for user_asset in user_assets]
