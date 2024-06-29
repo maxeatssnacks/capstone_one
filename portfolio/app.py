@@ -95,23 +95,28 @@ def homepage():
 
     form = UserAssetForm()
     form.asset.choices = [(asset.id, f"{asset.name} ({asset.ticker})") for asset in Asset.query.all()]
+    show_form = False
 
-    if form.validate_on_submit():
-            
+
+    if request.method == 'POST':
+        if form.validate_on_submit():
+            # Process valid form submission
             asset_id = int(form.asset.data)
             amount = float(form.amount.data)
 
             existing_asset = UserAsset.query.filter_by(user_id=g.user.id, asset_id=asset_id).first()
 
             if existing_asset:
-                        existing_asset.amount += amount
+                existing_asset.amount += amount
             else:
                 user_asset = UserAsset(user_id=g.user.id, asset_id=asset_id, amount=amount)
                 db.session.add(user_asset)
 
             db.session.commit()
-            assets = UserAsset.query.filter_by(user_id=g.user.id).all()
             return redirect('/home')
+        else:
+            # Form validation failed
+            show_form = True
     
     try:
         locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
@@ -137,7 +142,7 @@ def homepage():
     
 
     # cleaned_total_sum = locale.currency(total_sum, grouping=True)
-    return render_template('home.html', form=form, assets=assets2, total=total_sum)
+    return render_template('home.html', form=form, assets=assets2, total=total_sum, show_form=show_form)
 
 @app.route('/home-anon')
 def landing_page():

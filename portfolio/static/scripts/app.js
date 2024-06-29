@@ -1,6 +1,11 @@
-$('#add-to-port').click(function () {
-    $('#user_asset_form').toggle(); // This toggles the visibility of the form
-    $('#add-to-port').toggleClass('clickedBtn')
+$(document).ready(function () {
+    var $form = $('#user_asset_form');
+    var $addToPortBtn = $('#add-to-port');
+
+    $addToPortBtn.click(function () {
+        $form.toggleClass('hidden');
+        $addToPortBtn.toggleClass('clickedBtn');
+    });
 });
 
 $('tbody').on('click', '.edit', function () {
