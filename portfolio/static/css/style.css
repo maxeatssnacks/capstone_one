@@ -183,3 +183,7 @@ nav form.navbar-form {
     display: flex;
     position: relative;
 }
+
+.hidden {
+    display: none;
+}
