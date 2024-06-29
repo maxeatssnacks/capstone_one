@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div id="center-me" class="row">
+    <div id="user-form-box" class="col-9 md-7">
+        <h1>Add an Asset</h1>
+        <hr>
+        <form method="POST" id="new_asset_form">
+            {{ form.hidden_tag() }}
+
+            {% for field in form if field.widget.input_type != 'hidden' %}
+            {% for error in field.errors %}
+            <span class="text-danger">{{ error }}</span>
+            {% endfor %}
+            {{ field(placeholder=field.label.text, class="form-control") }}
+            {% endfor %}
+
+            <button class="btn btn-light">Add Asset!</button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

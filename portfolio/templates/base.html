@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto Port Tracka</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap/dist/css/bootstrap.css">
+    <script src="https://unpkg.com/jquery"></script>
+    <script src="https://unpkg.com/popper"></script>
+    <script src="https://unpkg.com/bootstrap"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="shortcut icon" href="/static/favicon.ico">
+</head>
+
+
+<body class="{% block body_class %}{% endblock %}">
+    <nav class="navbar navbar-expand">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <a href="/" class="navbar-brand">
+                    <img id="logo" src="/static/images/port_tracka.png" alt="logo">
+                    <span>Port Tracka</span>
+                </a>
+            </div>
+            <ul class="nav navbar-nav navbar-right">
+                {% if request.endpoint != None %}
+                {% endif %}
+                {% if not g.user %}
+                <li><a href="/signup">Sign Up</a></li>
+                <li><a href="/login">Log in</a></li>
+                {% else %}
+                <li>
+                    <a href="/">
+                        <img src="{{ g.user.image_url }}" alt="{{ g.user.username }}">
+                    </a>
+                </li>
+                <li><a href="/new-asset">Add asset</a></li>
+                <li><a href="/logout">Log out</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% for category, message in get_flashed_messages(with_categories=True) %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    <script src="/static/scripts/app.js"></script>
+</body>
+
+</html>
