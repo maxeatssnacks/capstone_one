@@ -290,11 +290,11 @@ def new_asset():
                             db.session.add(asset_to_add)
                             db.session.commit()
                             flash(f"{asset_to_add.name} - ${asset_to_add.ticker} has been added!", "success")
-                            return redirect(url_for('home'))
+                            return redirect('/home')
                         except SQLAlchemyError as e:
                             db.session.rollback()
                             flash(f'Error adding asset to database: {str(e)}', 'error')
-                            return redirect(url_for('new_asset'))
+                            return redirect('new-asset')
 
         except requests.RequestException as e:
             flash(f'Error fetching data: {str(e)}', 'error')
