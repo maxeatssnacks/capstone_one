@@ -55,7 +55,7 @@
                 </span>
             </div>
 
-            <form method="POST" id="user_asset_form" data-show-form="{{ 'true' if show_form else 'false' }}">
+            <form method="POST" id="user_asset_form" class="{{ 'true' if show_form else 'false' }}">
                 {{ form.hidden_tag() }}
 
                 {% for field in form if field.widget.input_type != 'hidden' %}
