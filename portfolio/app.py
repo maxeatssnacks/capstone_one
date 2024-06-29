@@ -199,7 +199,7 @@ def login_user():
         
         flash("Invalid credentials.", 'danger')
 
-    return render_template('/signup.html', form=form)
+    return render_template('/login.html', form=form)
     
 @app.route('/logout', methods=["GET", "POST"])
 def log_out_user():
