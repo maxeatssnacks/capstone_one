@@ -137,9 +137,10 @@ def homepage():
     .filter(UserAsset.user_id == g.user.id)\
     .all()
 
-    total_sum = db.session.query(func.sum(UserAsset.amount * Asset.price)).join(Asset, UserAsset.asset_id == Asset.id).scalar()
-
-    
+    total_sum = db.session.query(func.sum(UserAsset.amount * Asset.price))\
+    .join(Asset, UserAsset.asset_id == Asset.id)\
+    .filter(UserAsset.user_id == g.user.id)\
+    .scalar()
 
     # cleaned_total_sum = locale.currency(total_sum, grouping=True)
     return render_template('home.html', form=form, assets=assets2, total=total_sum, show_form=show_form)

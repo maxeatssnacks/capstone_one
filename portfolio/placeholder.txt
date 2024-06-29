@@ -1,0 +1,83 @@
+
+Jinja Template:
+<form method="POST" id="user_asset_form">
+                {{ form.hidden_tag() }}
+
+                {% for field in form if field.widget.input_type != 'hidden' %}
+                {% for error in field.errors %}
+                <span class="text-danger">{{ error }}</span>
+                {% endfor %}
+                {{ field(placeholder=field.label.text, class="form-control") }}
+                {% endfor %}
+
+                <div>
+                    <span>
+                        <button class="btn btn-light">Add</button>
+                    </span>
+                    <span>
+                        <a href="/new-asset">
+                            <p id="missing-asset">Don't see your asset? Click here to add it</p>
+                        </a>
+                    </span>
+                </div>
+            </form>
+
+
+Javascript:
+$('#add-to-port').click(function () {
+    $('#user_asset_form').toggle(); // This toggles the visibility of the form
+    $('#add-to-port').toggleClass('clickedBtn')
+});
+
+Route:
+@app.route('/home', methods=["GET", "POST"])
+def homepage():
+
+    if not g.user:
+        redirect('/home-anon')
+
+    form = UserAssetForm()
+    form.asset.choices = [(asset.id, f"{asset.name} ({asset.ticker})") for asset in Asset.query.all()]
+
+    if form.validate_on_submit():
+            
+            asset_id = int(form.asset.data)
+            amount = float(form.amount.data)
+
+            existing_asset = UserAsset.query.filter_by(user_id=g.user.id, asset_id=asset_id).first()
+
+            if existing_asset:
+                        existing_asset.amount += amount
+            else:
+                user_asset = UserAsset(user_id=g.user.id, asset_id=asset_id, amount=amount)
+                db.session.add(user_asset)
+
+            db.session.commit()
+            assets = UserAsset.query.filter_by(user_id=g.user.id).all()
+            return redirect('/home')
+    
+    try:
+        locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
+    except locale.Error:
+        locale.setlocale(locale.LC_ALL, '')
+    
+    # assets = UserAsset.query.filter_by(user_id=g.user.id).all()
+    assets2 = db.session.query(
+        UserAsset.id.label('user_asset_id'),
+        UserAsset.user_id,
+        UserAsset.amount,
+        Asset.name,
+        Asset.ticker,
+        Asset.address,
+        Asset.price,
+        (UserAsset.amount * Asset.price).label('total_value')
+    ).join(Asset, UserAsset.asset_id == Asset.id)\
+    .filter(UserAsset.user_id == g.user.id)\
+    .all()
+
+    total_sum = db.session.query(func.sum(UserAsset.amount * Asset.price)).join(Asset, UserAsset.asset_id == Asset.id).scalar()
+
+    
+
+    # cleaned_total_sum = locale.currency(total_sum, grouping=True)
+    return render_template('home.html', form=form, assets=assets2, total=total_sum)
