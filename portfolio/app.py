@@ -29,6 +29,26 @@ connect_db(app)
 db.create_all()
 
 ##############################################################################
+# Setting up Jinja filter for currency
+
+try:
+    locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
+except locale.Error:
+    try:
+        locale.setlocale(locale.LC_ALL, 'en_US')
+    except locale.Error:
+        locale.setlocale(locale.LC_ALL, '')  # Fallback to default locale
+
+def format_currency(value):
+    try:
+        return locale.currency(value, grouping=True)
+    except (ValueError, locale.Error):
+        # Fallback method if locale-based formatting fails
+        return f"${value:,.2f}"
+
+app.jinja_env.filters['currency'] = format_currency
+
+##############################################################################
 # User signup/login/logout
 
 @app.before_request
@@ -258,7 +278,12 @@ def update_prices():
     url = 'https://api.dexscreener.com/latest/dex/tokens/'
     urlAPI = url + stringForURL
 
-    resp = requests.get(urlAPI)
+    try:
+        resp = requests.get(urlAPI, timeout=10)
+        resp.raise_for_status()
+    except requests.RequestException as e:
+        flash(f'Error fetching data: {str(e)}', 'error')
+        return redirect('/homepage')
 
     data = resp.json()
     print(data)
@@ -269,25 +294,22 @@ def update_prices():
 
     # Iterate over the pairs and update asset prices
     for pair in data.get('pairs', []):
-        baseTokenAddress = pair['baseToken']['address']  # Adjusted to use 'baseToken' 'address'
-        if baseTokenAddress in assetsToUpdate:
-            user_asset_to_update = next((ua for ua in user_assets if ua.asset.address == baseTokenAddress), None)
-            if user_asset_to_update:
-                user_asset_to_update.asset.price = float(pair['priceUsd'])
+        try:
+            baseTokenAddress = pair['baseToken']['address']
+            if baseTokenAddress in assetsToUpdate:
+                user_asset_to_update = next((ua for ua in user_assets if ua.asset.address == baseTokenAddress), None)
+                if user_asset_to_update:
+                    user_asset_to_update.asset.price = float(pair['priceUsd'])
+        except (KeyError, ValueError) as e:
+            flash(f'Error processing pair data: {str(e)}', 'warning')
+            continue
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        flash(f'Error updating database: {str(e)}', 'error')
+        return redirect('/homepage')
 
     return redirect('/home')
 
-##############################################################################
-# Setting up Jinja filter for currency
-
-try:
-    locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
-except locale.Error:
-    locale.setlocale(locale.LC_ALL, '')
-
-def format_currency(value):
-    return locale.currency(value, grouping=True)
-
-app.jinja_env.filters['currency'] = format_currency

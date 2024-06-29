@@ -29,7 +29,7 @@
                         <td style="text-align: center; vertical-align: middle;">{{asset.name }}</td>
                         <td style="text-align: center; vertical-align: middle;">{{asset.amount}}</td>
                         <td style="text-align: center; vertical-align: middle;">${{asset.price}}</td>
-                        <td style="text-align: center; vertical-align: middle;">{{asset.total_value|currency}}</td>
+                        <td style="text-align: center; vertical-align: middle;">{{asset.total_value|currency|safe}}</td>
                         <td class="edit" style="text-align: center; vertical-align: middle;">
                             <i class="fa-regular fa-pen-to-square"></i>
                         </td>
